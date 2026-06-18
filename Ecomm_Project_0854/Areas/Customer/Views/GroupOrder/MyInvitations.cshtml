@@ -1,0 +1,49 @@
+﻿@model IEnumerable<SharedCartInvitation>
+
+<h2>Shared Cart Invitations</h2>
+
+<table class="table">
+
+    <thead>
+        <tr>
+            <th>Cart</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+
+    <tbody>
+
+        @foreach (var item in Model)
+        {
+            <tr>
+
+                <td>
+                    @item.GroupOrderId
+                </td>
+
+                <td>
+
+                    <a asp-action="AcceptInvitation"
+                       asp-route-id="@item.Id"
+                       class="btn btn-success">
+
+                        Accept
+
+                    </a>
+
+                    <a asp-action="RejectInvitation"
+                       asp-route-id="@item.Id"
+                       class="btn btn-danger">
+
+                        Reject
+
+                    </a>
+
+                </td>
+
+            </tr>
+        }
+
+    </tbody>
+
+</table>

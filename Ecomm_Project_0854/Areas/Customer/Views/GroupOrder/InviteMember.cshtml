@@ -1,0 +1,84 @@
+﻿@{
+    ViewData["Title"] = "Invite Member";
+}
+
+<form method="post">
+
+    <input type="hidden"
+           name="groupId"
+           value="@ViewBag.GroupId" />
+
+    <div class="form-group">
+        <label>Search User</label>
+
+        <input type="text"
+               id="userSearch"
+               class="form-control"
+               placeholder="Enter email..." />
+
+        <input type="hidden"
+               id="selectedEmail"
+               name="email" />
+
+        <ul id="suggestions"
+            class="list-group mt-2">
+        </ul>
+    </div>
+
+    <br />
+
+    <button class="btn btn-primary">
+        Invite User
+    </button>
+
+</form>
+
+@section Scripts
+{
+    <script>
+
+        $("#userSearch").keyup(function () {
+
+            var term = $(this).val();
+
+            if (term.length < 2)
+            {
+                $("#suggestions").empty();
+                return;
+            }
+
+            $.getJSON(
+                "/Customer/GroupOrder/SearchUsers",
+                { term: term },
+
+                function(data)
+                {
+                    $("#suggestions").empty();
+
+                    $.each(data, function(i, user)
+                    {
+                        $("#suggestions").append(
+                            "<li class='list-group-item user-item' " +
+                            "data-email='" + user.email + "'>" +
+                            user.name + " (" + user.email + ")" +
+                            "</li>");
+                    });
+                });
+        });
+
+        $(document).on("click",
+            ".user-item",
+            function()
+        {
+            var email =
+                $(this).data("email");
+
+            $("#userSearch").val(email);
+
+            $("#selectedEmail").val(email);
+
+            $("#suggestions").empty();
+        });
+
+    </script>
+}

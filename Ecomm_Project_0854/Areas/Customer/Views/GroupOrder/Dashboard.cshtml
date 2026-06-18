@@ -1,0 +1,82 @@
+﻿@model Ecomm_Project_0854.Models.GroupOrder
+
+<h2>@Model.GroupName</h2>
+
+<div class="card p-3">
+
+    <h3>Members</h3>
+
+    <ul>
+        @foreach (var member in ViewBag.Members)
+        {
+            <li>
+                @member.Name (@member.Email)
+            </li>
+        }
+    </ul>
+
+    <h3>Products</h3>
+
+    <table class="table">
+        <thead>
+            
+                <tr>
+                    <th>Product</th>
+                    <th>Quantity</th>
+                    <th>Added By</th>
+                </tr>
+            </thead>
+        
+
+        <tbody>
+            @foreach (var item in ViewBag.GroupItems)
+            {
+                <tr>
+                    <td>@item.Product.Title</td>
+                    <td>@item.Count</td>
+                    <td>@item.ApplicationUser.Name</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    @{
+        double total = 0;
+
+        foreach (var item in ViewBag.GroupItems)
+        {
+            total += item.Product.Price * item.Count;
+        }
+    }
+
+    <h4 class="text-success">
+        Total: ₹@total
+    </h4>
+
+    <a asp-action="SelectProduct"
+       asp-route-id="@Model.Id"
+       class="btn btn-primary">
+        Add Product To Cart
+    </a>
+
+    <a asp-action="InviteMember"
+       asp-route-id="@Model.Id"
+       class="btn btn-info">
+
+        Share Cart
+
+    </a>
+
+    @if (User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value
+    == Model.HostUserId)
+    {
+        <a asp-action="CheckoutGroup"
+           asp-route-id="@Model.Id"
+           class="btn btn-success">
+
+            Checkout Cart Order
+
+        </a>
+    }
+
+</div>

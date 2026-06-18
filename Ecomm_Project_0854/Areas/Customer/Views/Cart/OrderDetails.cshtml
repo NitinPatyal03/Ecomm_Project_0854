@@ -1,0 +1,50 @@
+﻿@model Ecomm_Project_0854.Models.ViewModels.OrderVM
+
+<div class="container mt-4">
+
+    <h2>Order Details</h2>
+
+    <div class="card mb-3">
+        <div class="card-body">
+
+            <p><strong>Order Id:</strong> @Model.OrderHeader.Id</p>
+
+            <p><strong>Name:</strong> @Model.OrderHeader.Name</p>
+
+            <p><strong>Date:</strong> @Model.OrderHeader.OrderDate</p>
+
+            <p><strong>Status:</strong> @Model.OrderHeader.OrderStatus</p>
+
+            <p><strong>Payment:</strong> @Model.OrderHeader.PaymentStatus</p>
+
+            <p><strong>Total:</strong> ₹@Model.OrderHeader.OrderTotal</p>
+
+        </div>
+    </div>
+
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th>Qty</th>
+                <th>Price</th>
+                <th>Subtotal</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            @foreach (var item in Model.OrderDetails)
+            {
+                <tr>
+                    <td>@item.Product.Title</td>
+                    <td>@item.Count</td>
+                    <td>₹@item.Price</td>
+                    <td>₹@(item.Price * item.Count)</td>
+                </tr>
+            }
+
+        </tbody>
+    </table>
+
+</div>

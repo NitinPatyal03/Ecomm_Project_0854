@@ -1,0 +1,35 @@
+﻿<div class="container mt-4">
+
+    <div class="row border rounded p-3 mb-3 ">
+        <div class="col-9">
+            <h2 class="text-primary mb-0">Product List</h2>
+        </div>
+        <div class="col-3">
+            <a asp-action="Upsert" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Add New Product
+            </a>
+        </div>
+    </div>
+
+    <div class="col card shadow border">
+        <div class="card-body">
+            <table id="tblData" class="table table-bordered table-striped w-100">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Title</th>
+                        <th>Description</th>
+                        <th>Author</th>
+                        <th>ISBN</th>
+                        <th>Price</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+    <script src="~/js/Product.js"></script>
+}

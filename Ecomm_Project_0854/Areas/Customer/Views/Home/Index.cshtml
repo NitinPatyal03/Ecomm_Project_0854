@@ -1,0 +1,43 @@
+﻿@model IEnumerable<Ecomm_Project_0854.Models.Product>
+
+<div class="row">
+    @foreach (var product in Model)
+    {
+        <div class="col-lg-3 col-md-6 mb-4 d-flex">
+            <div class="card w-100 h-100 shadow-sm">
+
+                <!-- Fixed Image -->
+                <img src="@product.ImageUrl" class="card-img-top fixed-img" />
+
+                <!-- Card Body -->
+                <div class="card-body d-flex flex-column">
+                    <p class="card-title h5">
+                        <b style="color:#2c3e50">@product.Title</b>
+                    </p>
+
+                    <p class="text-primary">by <b>@product.Author</b></p>
+
+                    <p>
+                        List Price:
+                        <strike><b>$@product.ListPrice.ToString("0.00")</b></strike>
+                    </p>
+
+                    <p style="color:maroon">
+                        As low as:
+                        <b>$@product.Price100.ToString("0.00")</b>
+                    </p>
+
+                    <!-- Push button to bottom -->
+                    <div class="mt-auto">
+                        <a asp-action="Details"
+                               asp-route-id="@product.Id"
+                               class="btn btn-primary w-100">
+                            Details
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    }
+</div>

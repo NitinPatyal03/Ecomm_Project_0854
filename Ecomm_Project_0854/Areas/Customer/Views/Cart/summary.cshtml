@@ -1,0 +1,153 @@
+﻿@using Microsoft.Extensions.Options
+@model Ecomm_Project_0854.Models.ViewModels.ShoppingCartVM
+@inject IOptions<Ecomm_Project_0854.Utility.StripeSettings> stripe;
+
+<form method="post">
+    <div class="container mt-4">
+        <div class="card shadow">
+            <div class="card-header bg-dark text-white">
+                <h4>Order Summary</h4>
+            </div>
+
+            <div class="card-body">
+                <div class="row">
+
+                    <!-- LEFT -->
+                    <div class="col-md-6">
+                        <h5>Delivery Details</h5>
+
+                        <select id="addressDropdown" class="form-control mb-3">
+                            <option value="">Select Address</option>
+                            @foreach (var addr in Model.AddressList)
+                            {
+                                <option data-name="@addr.Name"
+                                        data-phone="@addr.Phone"
+                                        data-street="@addr.Street"
+                                        data-city="@addr.City"
+                                        data-state="@addr.State"
+                                        data-postal="@addr.PostalCode">
+                                    @addr.Street, @addr.City
+                                </option>
+                            }
+                        </select>
+
+                        <input class="form-control mb-2" asp-for="OrderHeader.Name" placeholder="Name" />
+                        <input class="form-control mb-2" asp-for="OrderHeader.PhoneNumber" placeholder="Phone" />
+                        <input class="form-control mb-2" asp-for="OrderHeader.StreetAddress" placeholder="Address" />
+                        <input class="form-control mb-2" asp-for="OrderHeader.City" placeholder="City" />
+                        <input class="form-control mb-2" asp-for="OrderHeader.State" placeholder="State" />
+                        <input class="form-control mb-2" asp-for="OrderHeader.PostalCode" placeholder="Postal Code" />
+
+                        <div class="form-check">
+                            <input type="checkbox" name="SaveAddress" class="form-check-input" />
+                            <label class="form-check-label">Save Address</label>
+                        </div>
+                    </div>
+
+                    <!-- RIGHT -->
+                    <div class="col-md-6">
+                        <h5>Cart</h5>
+
+                        <ul class="list-group mb-3">
+                            @foreach (var item in Model.ListCart)
+                            {
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <div>
+                                        <strong>@item.Product.Title</strong><br />
+                                        <small>Qty: @item.Count</small>
+                                    </div>
+                                    <span>$@(item.Price * item.Count)</span>
+                                </li>
+                            }
+
+                            <li class="list-group-item d-flex justify-content-between bg-light">
+                                <strong>Total</strong>
+                                <strong>$@Model.OrderHeader.OrderTotal</strong>
+                            </li>
+                        </ul>
+
+                        <!-- PAYMENT -->
+                        <div class="card p-3">
+                            <h6>Select Payment</h6>
+
+                            <div class="form-check">
+                                <input type="radio" name="paymentMethod" value="stripe" checked>
+                                <label>💳 Stripe (Card)</label>
+                            </div>
+
+                            <div class="form-check">
+                                <input type="radio" name="paymentMethod" value="razorpay">
+                                <label>📱 UPI / NetBanking / QR (Razorpay)</label>
+                            </div>
+                        </div>
+
+                        <!-- STRIPE -->
+                        @{
+                            var amount = Model.OrderHeader.OrderTotal * 100;
+                        }
+                        <script src="https://checkout.stripe.com/checkout.js"
+                                class="stripe-button"
+                                data-key="@stripe.Value.Publishablekey"
+                                data-amount="@amount">
+                        </script>
+
+                        <script>
+                                                    document.querySelector(".stripe-button-el").style.display = "none";
+                        </script>
+
+                        <!-- SINGLE BUTTON -->
+                        <button type="button" id="payBtn" class="btn btn-success w-100 mt-3">
+                            Place Order
+                        </button>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+<script>
+    // MAIN PAYMENT BUTTON
+    document.getElementById("payBtn").onclick = function () {
+
+    let method = document.querySelector("input[name='paymentMethod']:checked").value;
+
+    if (method === "stripe") {
+    document.querySelector(".stripe-button-el").click();
+    }
+    else {
+    var options = {
+    key: "rzp_test_SiD7Raf3NlqanH",
+    amount: "@(Model.OrderHeader.OrderTotal * 100)",
+    currency: "INR",
+    order_id: "@Model.OrderHeader.TransactionId",
+
+    method: {
+    upi: true
+    },
+
+    handler: function () {
+    window.location.href = "/Customer/Cart/OrderConfirmation/@Model.OrderHeader.Id";
+    }
+    };
+
+    var rzp = new Razorpay(options);
+    rzp.open();
+    }
+    };
+
+    // AUTO ADDRESS FILL
+    document.getElementById("addressDropdown").addEventListener("change", function () {
+    let opt = this.options[this.selectedIndex];
+
+    document.querySelector('[name="OrderHeader.Name"]').value = opt.dataset.name || '';
+    document.querySelector('[name="OrderHeader.PhoneNumber"]').value = opt.dataset.phone || '';
+    document.querySelector('[name="OrderHeader.StreetAddress"]').value = opt.dataset.street || '';
+    document.querySelector('[name="OrderHeader.City"]').value = opt.dataset.city || '';
+    document.querySelector('[name="OrderHeader.State"]').value = opt.dataset.state || '';
+    document.querySelector('[name="OrderHeader.PostalCode"]').value = opt.dataset.postal || '';
+    });
+</script>

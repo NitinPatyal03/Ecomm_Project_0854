@@ -1,0 +1,53 @@
+﻿@model GroupOrder
+
+<h2>Group Checkout</h2>
+
+<table class="table">
+
+    <thead>
+        <tr>
+            <th>Product</th>
+            <th>Qty</th>
+            <th>Total</th>
+        </tr>
+    </thead>
+
+    <tbody>
+
+        @{
+            double grandTotal = 0;
+        }
+
+        @foreach (var item in ViewBag.Items)
+        {
+            double subtotal =
+                item.Product.Price * item.Count;
+
+            grandTotal += subtotal;
+
+            <tr>
+                <td>@item.Product.Title</td>
+                <td>@item.Count</td>
+                <td>₹@subtotal</td>
+            </tr>
+        }
+
+    </tbody>
+
+</table>
+
+<h3>Total: ₹@grandTotal</h3>
+
+<form method="post"
+      asp-action="PlaceGroupOrder">
+
+    <input type="hidden"
+           name="groupId"
+           value="@Model.Id" />
+
+    <button class="btn btn-success">
+        Pay Now
+    </button>
+
+</form>
+
